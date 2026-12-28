@@ -22,7 +22,7 @@ function PlanRig({count,Scene,SceneBoundary}){
  },[])
  return <div ref={host} className="plan-stage" aria-hidden="true">
    <PackageBar count={count}/>
-   {near&&!failed&&<SceneBoundary onFailure={()=>setFailed(true)}><Suspense fallback={null}>
+   {Scene&&near&&!failed&&<SceneBoundary onFailure={()=>setFailed(true)}><Suspense fallback={null}>
      <Scene count={count} redraw={redraw} onFailure={()=>setFailed(true)}/>
    </Suspense></SceneBoundary>}
  </div>

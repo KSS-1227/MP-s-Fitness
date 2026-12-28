@@ -1,1 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e0f10"><title>MP's Fitness World</title></head><body style="margin:0;background:#0e0f10"><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e0f10"><title>MP's Fitness World</title></head><body style="margin:0;background:#0e0f10"><script>
+if (location.pathname.replace(/\/$/, '') !== '/contact') {
+  document.documentElement.classList.add('opening')
+  window.openingStarted = performance.now()
+}
+</script>
+<style>
+#opening-screen{display:none}
+html.opening,html.opening body{overflow:hidden}
+.opening #opening-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#0e0f10;color:#fafafa;font:italic bold 24px Arial,sans-serif;touch-action:none}
+</style>
+<div id="opening-screen" role="status" aria-label="Loading MP's Fitness World">MP’s Fitness World</div>
+<div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>

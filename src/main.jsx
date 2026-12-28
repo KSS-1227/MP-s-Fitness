@@ -20,13 +20,33 @@ class SceneBoundary extends React.Component {
  render(){return this.state.failed?null:this.props.children}
 }
 
+const mobileQuery='(max-width:760px), (pointer:coarse)'
+
 function App(){
  const section=useRef(null), progress=useRef(0), redraw=useRef(null), dialog=useRef(null)
  const [plan,selectPlan]=useState(null), [action,setAction]=useState('')
  const [scene,setScene]=useState(false), [beat,setBeat]=useState(0)
  useEffect(()=>{
    const media=matchMedia('(prefers-reduced-motion: reduce)')
-   let animation, timer
+   const mobile=matchMedia(mobileQuery)
+   let animation
+   const root=document.querySelector('#root')
+   root.inert=true
+   const stage=section.current.querySelector('.stage')
+   let frame
+   function reveal(){
+     if(!document.documentElement.classList.contains('opening'))return
+     if(performance.now()-window.openingStarted<1000 || !(media.matches || stage.classList.contains('ready') || section.current.classList.contains('unavailable'))){
+       frame=requestAnimationFrame(reveal)
+       return
+     }
+     root.inert=false
+     document.documentElement.classList.remove('opening')
+   }
+   frame=requestAnimationFrame(reveal)
+   const deadline=setTimeout(()=>{
+     if(document.documentElement.classList.contains('opening') && !stage.classList.contains('ready') && !media.matches)fallback()
+   },6000)
    function update(trackProgress){
      const p=Math.min(1,trackProgress*4/3)
      progress.current=p
@@ -50,21 +70,21 @@ function App(){
    }
    function sync(){
      animation?.scrollTrigger?.kill()
-     clearTimeout(timer)
-     setScene(false)
+     animation?.kill()
+     setScene(!media.matches)
      update(0)
      if(media.matches)return
      const state={position:0}
      animation=gsap.to(state,{
        position:1,ease:'none',onUpdate:()=>update(state.position),
-       scrollTrigger:{trigger:section.current,start:'top top',end:()=>'+='+ (section.current.offsetHeight-section.current.querySelector('.poster').offsetHeight),scrub:.42}
+       scrollTrigger:{trigger:section.current,start:'top top',end:()=>'+='+ (section.current.offsetHeight-section.current.querySelector('.poster').offsetHeight),scrub:mobile.matches?true:.42}
      })
      animation.progress(animation.scrollTrigger.progress)
-     timer=setTimeout(()=>setScene(true),250)
    }
    sync()
+   mobile.addEventListener('change',sync)
    media.addEventListener('change',sync)
-   return()=>{clearTimeout(timer);animation?.scrollTrigger?.kill();media.removeEventListener('change',sync)}
+   return()=>{mobile.removeEventListener('change',sync);cancelAnimationFrame(frame);clearTimeout(deadline);root.inert=false;animation?.scrollTrigger?.kill();animation?.kill();media.removeEventListener('change',sync)}
  },[])
  function fallback(){section.current.classList.add('unavailable');setScene(false);setBeat(0);ScrollTrigger.refresh()}
  function contact(label){setAction(label);dialog.current.showModal()}
@@ -85,7 +105,7 @@ function App(){
  {[0,.265,.55,.78,1,1.28].map(position=>
    <div key={position} aria-hidden="true" className="scene-stop" style={{top:position*300+'svh'}}/>
  )}
- </div><Builder Scene={Scene} SceneBoundary={SceneBoundary} plan={plan} select={selectPlan} contact={contact}/>
+ </div><Builder Scene={scene?Scene:null} SceneBoundary={SceneBoundary} plan={plan} select={selectPlan} contact={contact}/>
  <Branches plan={plan}/>
  <BranchSheet dialog={dialog} action={action} plan={plan}/></main>
 }
