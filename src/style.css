@@ -134,3 +134,18 @@ html:has(.hero-track.unavailable){scroll-snap-type:none}
 .hero-track.signature-visible .signature-strip{animation-play-state:running}
 @keyframes signature-scroll{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.signature-strip{animation:none}}
+/* A brushed steel rim frames the logo as the plate approaches. */
+.plate-badge::before{
+  content:"";position:absolute;inset:4%;border-radius:50%;padding:2px;
+  background:conic-gradient(from -45deg,#333,#eee 14%,#555 26%,#222 48%,#ccc 68%,#444 82%,#333);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+}
+.plate-badge img{width:79%;filter:brightness(0) invert(1) drop-shadow(0 3px 4px #000)}
+.signature-lines{transform:translateY(-50%) skewY(-3deg)}
+.signature-row:first-child{color:#f0f0ee}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+  html{scroll-snap-type:none}
+  .hero-track:not(.unavailable){height:300svh}
+  .hero-track:not(.unavailable) .scene-stop{display:none}
+}
