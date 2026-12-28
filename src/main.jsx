@@ -68,7 +68,7 @@ function App(){
  },[])
  function fallback(){section.current.classList.add('unavailable');setScene(false);setBeat(0);ScrollTrigger.refresh()}
  function contact(label){setAction(label);dialog.current.showModal()}
- return <main><button className="trial" onClick={()=>contact(s.trial)}>{s.trial} <span aria-hidden="true">â†—</span></button>
+ return <main><button className="trial" onClick={()=>contact(s.trial)}>{s.trial} <span aria-hidden="true">&#8599;</span></button>
  <div className="hero-track" ref={section}><div className="poster">
  <Header chat={()=>contact(s.whatsapp)}/>
  <div className="poster-copy"><h1>{['REP ONE.','LOAD.','LIFT.'][beat]}</h1></div>
