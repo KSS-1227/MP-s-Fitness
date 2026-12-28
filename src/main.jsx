@@ -27,7 +27,8 @@ function App(){
  useEffect(()=>{
    const media=matchMedia('(prefers-reduced-motion: reduce)')
    let animation, timer
-   function update(p){
+   function update(trackProgress){
+     const p=Math.min(1,trackProgress*4/3)
      progress.current=p
      const beat=Math.min(2,Math.floor(p*3))
      setBeat(beat)
@@ -35,6 +36,11 @@ function App(){
      const shift=Math.max(0,1-offset/.11)*(beat>0?1:0)-Math.max(0,(offset-.89)/.11)*(beat<2?1:0)
      section.current.style.setProperty('--shift',shift*100+'%')
      section.current.style.setProperty('--light',1-Math.min(1,Math.max(0,(p-.72)/.12)))
+     const reveal=gsap.utils.clamp(0,1,(p-.86)/.085)
+     const eased=reveal*reveal*(3-2*reveal)
+     section.current.style.setProperty('--badge-opacity',eased)
+     section.current.style.setProperty('--badge-scale',.45+.55*eased)
+     section.current.classList.toggle('signature-visible',reveal>0)
      const impact=Math.max(0,Math.min(1,(p-.22)/.11))
      section.current.style.setProperty('--impact',Math.sin(impact*Math.PI*5)*(1-impact)*13+'px')
      const fade=Math.min(1,Math.max(0,(p-.74)/.09))
@@ -62,15 +68,21 @@ function App(){
  },[])
  function fallback(){section.current.classList.add('unavailable');setScene(false);setBeat(0);ScrollTrigger.refresh()}
  function contact(label){setAction(label);dialog.current.showModal()}
- return <main><button className="trial" onClick={()=>contact(s.trial)}>{s.trial} <span aria-hidden="true">↗</span></button>
+ return <main><button className="trial" onClick={()=>contact(s.trial)}>{s.trial} <span aria-hidden="true">â†—</span></button>
  <div className="hero-track" ref={section}><div className="poster">
  <Header chat={()=>contact(s.whatsapp)}/>
  <div className="poster-copy"><h1>{['REP ONE.','LOAD.','LIFT.'][beat]}</h1></div>
  <div className="studio" aria-hidden="true"/>
  <div className="stage" aria-hidden="true"><div className="still"><i/><b/><i/></div>{scene&&<SceneBoundary onFailure={fallback}><Suspense fallback={null}><Scene progress={progress} redraw={redraw} onFailure={fallback}/></Suspense></SceneBoundary>}</div>
+ <div className="plate-signature" aria-hidden="true">
+   <div className="signature-lines">{s.signatureLines.map(line=><div className="signature-row" key={line}>
+     <div className="signature-strip"><span>{line}</span><span>{line}</span></div>
+   </div>)}</div>
+   <div className="plate-badge"><img src={s.logo} alt=""/></div>
+ </div>
  </div>
  {/* Rest on the landed bar, loaded plates, lift and completed wipe. */}
- {[0,.265,.55,.78,1].map(position=>
+ {[0,.265,.55,.78,1,1.28].map(position=>
    <div key={position} aria-hidden="true" className="scene-stop" style={{top:position*300+'svh'}}/>
  )}
  </div><Builder Scene={Scene} SceneBoundary={SceneBoundary} plan={plan} select={selectPlan} contact={contact}/>

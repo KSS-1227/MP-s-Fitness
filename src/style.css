@@ -2,7 +2,7 @@
 :root{font-family:Inter,Arial,sans-serif;color:#f5f5f4;background:#141414}
 *{box-sizing:border-box}body{margin:0}button{cursor:pointer;color:#111;background:#eee;border:1px solid transparent;font:600 14px Inter,sans-serif;padding:13px 18px}button:focus-visible,a:focus-visible{outline:3px double currentColor;outline-offset:3px}
 h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;font-style:italic}
-.hero-track{height:400svh;--progress:0;--impact:0px}
+.hero-track{height:500svh;--progress:0;--impact:0px}
 .poster{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;color:#111;background:radial-gradient(ellipse at 70% 60%,#fbfbfa,#d7d7d5);--gutter:clamp(20px,4vw,76px)}
 .mast,.story-foot,.poster-copy{position:absolute;left:var(--gutter);right:var(--gutter)}
 .mast{top:0;height:clamp(58px,9vh,96px);display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #151515;z-index:2}
@@ -105,3 +105,32 @@ h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;font-styl
 
 
 html:has(.hero-track.unavailable){scroll-snap-type:none}
+
+.plate-badge{
+  display:none;
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:min(62vw,46svh,430px);
+  aspect-ratio:1;
+  place-items:center;
+  border-radius:50%;
+  border:1px solid #494949;
+  background:radial-gradient(circle at 35% 22%,#292929,#151515 60%,#101010);
+  box-shadow:inset 0 0 0 4px #181818,inset 0 0 0 5px #303030,0 9px 25px #0008;
+  opacity:var(--badge-opacity,0);
+  transform:translate(-50%,-50%) scale(var(--badge-scale,.45));
+  pointer-events:none;
+}
+.plate-signature .plate-badge{display:grid}
+.plate-badge img{width:87%;filter:brightness(0) invert(1);transform:rotate(-8deg)}
+.plate-signature{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:var(--badge-opacity,0);overflow:hidden}
+ .signature-lines{position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);color:#ccc;font:italic 800 clamp(46px,7vw,116px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.signature-row{overflow:hidden}
+.signature-row + .signature-row{color:#999;font:italic 400 .77em/1.2 Georgia,serif;text-transform:none}
+.signature-strip{width:max-content;display:flex;animation:signature-scroll 28s linear infinite;animation-play-state:paused}
+.signature-strip span{white-space:nowrap;padding-inline-end:.55em}
+.signature-row + .signature-row .signature-strip{animation-direction:reverse;animation-duration:34s}
+.hero-track.signature-visible .signature-strip{animation-play-state:running}
+@keyframes signature-scroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.signature-strip{animation:none}}

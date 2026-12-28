@@ -20,6 +20,10 @@ export const site = {
    "Hi MP’s Fitness World!", "Branch: "+branch, "Name: "+name, "Phone: "+phone,
    plan && "Plan: "+plan, "Message: "+message
  ].filter(Boolean).join("\n"),
+ signatureLines:[
+   "High-quality machines at affordable prices. More room in your budget for the training you love.",
+   "Pick your branch, load the bar and make time for yourself. One session, one set, one rep at a time."
+ ],
  branchContacts:[
    {name:"CBD Branch 1",address:"[Address pending]", timings:"[Timings pending]", map:"", phone:"", whatsapp:""},
    {name:"CBD Branch 2",address:"[Address pending]", timings:"[Timings pending]", map:"", phone:"", whatsapp:""},
