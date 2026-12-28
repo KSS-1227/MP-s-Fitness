@@ -1,0 +1,89 @@
+import React,{lazy,Suspense,useEffect,useRef,useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import gsap from 'gsap'
+import {ScrollTrigger} from 'gsap/ScrollTrigger'
+import {site as s} from './site'
+import '@fontsource/barlow-condensed/latin-800-italic.css'
+import '@fontsource/inter/latin-400.css'
+import '@fontsource/inter/latin-600.css'
+import './style.css'
+import {Header,Footer,Contact} from './Contact'
+import './contact.css'
+import Branches from './Branches'
+import {Builder,BranchSheet} from './Builder'
+gsap.registerPlugin(ScrollTrigger)
+const Scene=lazy(()=>import('./Scene'))
+class SceneBoundary extends React.Component {
+ state={failed:false}
+ static getDerivedStateFromError(){return {failed:true}}
+ componentDidCatch(){this.props.onFailure()}
+ render(){return this.state.failed?null:this.props.children}
+}
+
+function App(){
+ const section=useRef(null), progress=useRef(0), redraw=useRef(null), dialog=useRef(null)
+ const [plan,selectPlan]=useState(null), [action,setAction]=useState('')
+ const [scene,setScene]=useState(false), [beat,setBeat]=useState(0)
+ useEffect(()=>{
+   const media=matchMedia('(prefers-reduced-motion: reduce)')
+   let animation, timer
+   function update(p){
+     progress.current=p
+     const beat=Math.min(2,Math.floor(p*3))
+     setBeat(beat)
+     const offset=p*3-beat
+     const shift=Math.max(0,1-offset/.11)*(beat>0?1:0)-Math.max(0,(offset-.89)/.11)*(beat<2?1:0)
+     section.current.style.setProperty('--shift',shift*100+'%')
+     section.current.style.setProperty('--light',1-Math.min(1,Math.max(0,(p-.72)/.12)))
+     const impact=Math.max(0,Math.min(1,(p-.22)/.11))
+     section.current.style.setProperty('--impact',Math.sin(impact*Math.PI*5)*(1-impact)*13+'px')
+     const fade=Math.min(1,Math.max(0,(p-.74)/.09))
+     section.current.style.setProperty('--ink',1-fade)
+     section.current.querySelector('.mast').inert=fade===1
+     redraw.current?.()
+   }
+   function sync(){
+     animation?.scrollTrigger?.kill()
+     clearTimeout(timer)
+     setScene(false)
+     update(0)
+     if(media.matches)return
+     const state={position:0}
+     animation=gsap.to(state,{
+       position:1,ease:'none',onUpdate:()=>update(state.position),
+       scrollTrigger:{trigger:section.current,start:'top top',end:()=>'+='+ (section.current.offsetHeight-section.current.querySelector('.poster').offsetHeight),scrub:.42}
+     })
+     animation.progress(animation.scrollTrigger.progress)
+     timer=setTimeout(()=>setScene(true),250)
+   }
+   sync()
+   media.addEventListener('change',sync)
+   return()=>{clearTimeout(timer);animation?.scrollTrigger?.kill();media.removeEventListener('change',sync)}
+ },[])
+ function fallback(){section.current.classList.add('unavailable');setScene(false);setBeat(0);ScrollTrigger.refresh()}
+ function contact(label){setAction(label);dialog.current.showModal()}
+ return <main><button className="trial" onClick={()=>contact(s.trial)}>{s.trial} <span aria-hidden="true">↗</span></button>
+ <div className="hero-track" ref={section}><div className="poster">
+ <Header chat={()=>contact(s.whatsapp)}/>
+ <div className="poster-copy"><h1>{['REP ONE.','LOAD.','LIFT.'][beat]}</h1></div>
+ <div className="studio" aria-hidden="true"/>
+ <div className="stage" aria-hidden="true"><div className="still"><i/><b/><i/></div>{scene&&<SceneBoundary onFailure={fallback}><Suspense fallback={null}><Scene progress={progress} redraw={redraw} onFailure={fallback}/></Suspense></SceneBoundary>}</div>
+ </div>
+ {/* Rest on the landed bar, loaded plates, lift and completed wipe. */}
+ {[0,.265,.55,.78,1].map(position=>
+   <div key={position} aria-hidden="true" className="scene-stop" style={{top:position*300+'svh'}}/>
+ )}
+ </div><Builder Scene={Scene} SceneBoundary={SceneBoundary} plan={plan} select={selectPlan} contact={contact}/>
+ <Branches plan={plan}/>
+ <BranchSheet dialog={dialog} action={action} plan={plan}/></main>
+}
+const isContact=location.pathname.replace(/\/$/,'')==='/contact'
+if(isContact){
+ document.documentElement.classList.add('contact-page')
+ document.title='Contact | '+s.brand
+}
+createRoot(document.querySelector('#root')).render(<>{isContact?<Contact/>:<App/>}<Footer/></>)
+
+
+
+

@@ -1,0 +1,52 @@
+html.contact-page{scroll-snap-type:none}
+.mast{z-index:4}
+.mast nav,.channels{display:flex;align-items:center;gap:28px;font-size:14px;font-weight:600}
+.mast [aria-current],.channels a,.locations a:hover{text-decoration:underline;text-underline-offset:5px}
+.mast .menu-toggle{display:none}
+.write-link{background:#111;color:white;padding:12px 20px;border-radius:50px}
+.locations nav:last-child{color:#bbb;gap:28px}
+.contact{background:#f3f3f1;color:#111;padding:0 clamp(20px,4vw,76px) 7vw}
+.contact .mast{position:relative;inset:auto}
+.contact-title{display:flex;justify-content:space-between;align-items:center;padding:clamp(36px,5vw,85px) 0}
+.contact h1,.contact h2{line-height:.92;text-transform:uppercase;letter-spacing:-.035em}
+.contact h1{font-size:min(21vw,260px)}
+.contact-title a{display:grid;place-items:center;border-radius:50%;width:min(15vw,160px);aspect-ratio:1;background:#111;color:white;font:400 min(9vw,95px)/1 Arial}
+.contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:6vw;align-items:start}
+.directory{border-top:2px solid;padding:26px 0 30px}
+.directory h2{font-size:clamp(42px,4vw,76px);margin-bottom:16px}
+.directory p{font-size:15px;color:#454545;line-height:1.6}
+.channels{gap:22px;border-top:1px solid #ccc;padding:16px 0 6px;margin-top:18px;flex-wrap:wrap}
+.channels span,.directory small{color:#626262}
+#inquiry{background:linear-gradient(135deg,#202020,#090909);padding:clamp(24px,3.4vw,68px);color:white;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px;scroll-margin-top:18px;border-radius:8px}
+#inquiry h2,.message,#inquiry button{grid-column:1/-1}
+#inquiry h2{font-size:clamp(44px,5vw,88px);margin-bottom:10px}
+.field{display:block;font-size:13px;font-weight:600;color:#ddd;min-width:0}
+.field :is(input,select,textarea){display:block;width:100%;font-size:16px;font-weight:400;color:white;color-scheme:dark;border-bottom:1px solid #777;padding:12px 0;border-radius:0}
+.field textarea{resize:vertical}
+.field option{background:#181818}
+.field small:not(:empty){display:block;margin-top:8px;color:#fff;font-size:13px}
+.field [aria-invalid=true]{border-bottom:2px dashed white}
+#inquiry button{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-radius:4px;font-size:16px}
+#inquiry button:disabled{cursor:not-allowed;background:#aaa;color:#222}
+@media(max-width:850px){
+ .contact-grid{grid-template-columns:1fr;gap:16px}
+ .mast .menu-toggle{display:block}
+ .mast nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fafafa;padding:18px;box-shadow:0 12px 20px #0002}
+ .mast nav.expanded{display:grid;gap:4px}
+ .mast nav a{padding:14px}
+ .mast nav button{width:100%}
+ .contact{padding-bottom:36px}
+ .contact-title{padding-block:34px}
+ .directory{padding-block:22px}
+ .directory h2{margin-bottom:12px}
+}
+@media(max-width:560px){
+ #inquiry{grid-template-columns:minmax(0,1fr);gap:20px}
+ .channels{font-size:13px;justify-content:space-between;gap:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .contact-title a{transition:transform .2s}
+ .contact-title a:hover{transform:rotate(45deg)}
+ .mast nav.expanded{animation:menu-in .16s ease-out}
+ @keyframes menu-in{from{opacity:0;transform:translateY(-5px)}}
+}
