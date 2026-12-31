@@ -4,9 +4,13 @@ export const site = {
  headline:["REP","ONE"], intro:"Three gyms across CBD Belapur and Turbhe. Pick yours and start training.",
  whatsapp:"WhatsApp us", scroll:"Scroll to lift",
  weight:"20 KG", plateBrand:"MP’S FITNESS WORLD",
- builder:"Build your bar", pickPlan:"Choose how many plates to load on each side.",
+ builder:"Build your bar", pickPlan:"Choose your training option.",
  plateCount:n=>n+" "+(n===1?"plate":"plates")+" per side",
- packages:[],
+ packages:[
+   {name:"Without trainer", plates:1},
+   {name:"With trainer", plates:2},
+   {name:"Advance training", plates:3}
+ ],
  picker:"Choose your branch", close:"Close", manual:"Number coming soon",
  mapLabel:"View map",
  pages:[{name:"Home",href:"/"},{name:"Branches",href:"/branches"},{name:"Plans",href:"/membership"},{name:"Contact",href:"/contact"}],

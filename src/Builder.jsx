@@ -31,9 +31,9 @@ export function Builder({plan,select,Scene,SceneBoundary}){
  return <section className="builder" aria-labelledby="builder-title">
    <div className="builder-inner"><header className="builder-head"><h2 id="builder-title">{s.builder}</h2><p>{s.pickPlan}</p></header>
    <div className="package-options" role="group" aria-label={s.builder}>
-     {[1,2,3].map(plates=><button key={plates} aria-pressed={plan?.plates===plates}
-       onClick={()=>select(plan?.plates===plates ? null : {plates})}>
-       {s.plateCount(plates)}<span className="option-mark" aria-hidden="true"/>
+     {s.packages.map(option=><button key={option.name} aria-pressed={plan===option}
+       onClick={()=>select(plan===option ? null : option)}>
+       {option.name}<span className="option-mark" aria-hidden="true"/>
      </button>)}
    </div>
    <PlanRig count={plan?.plates??0} Scene={Scene} SceneBoundary={SceneBoundary}/>
