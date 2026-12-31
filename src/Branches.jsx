@@ -38,14 +38,14 @@ function Plate({index}){
  </div>
 }
 
-export default function Branches({plan}){
+export default function Branches({plan,compact}){
  return <>
    {site.branchContacts.map((branch,index)=>{
      const number=branch.whatsapp.replace(/\D/g,'')
      const message=site.message(branch.name,plan?.name,false)
      return <section className="branch-stop" id={'branch-'+index} key={branch.name} aria-labelledby={'name-'+index}>
        <h2 id={'name-'+index}>{branch.name}</h2>
-       <Plate index={index}/>
+       {!compact && <Plate index={index}/>}
        <div className="branch-info">
          <p>{branch.address}</p><p>{branch.timings}</p>
          {branch.map.trim()&&<a href={branch.map} target="_blank" rel="noopener noreferrer">{site.mapLabel} ↗</a>}

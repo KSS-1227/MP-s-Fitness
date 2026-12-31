@@ -1,4 +1,5 @@
 import React,{lazy,Suspense,useEffect,useRef,useState} from 'react'
+import {createPortal} from 'react-dom'
 import {createRoot} from 'react-dom/client'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
@@ -23,6 +24,32 @@ class SceneBoundary extends React.Component {
 
 const mobileQuery='(max-width:760px), (pointer:coarse)'
 
+function MobileScene({section,plan,progress,redraw,onFailure}){
+ const [host]=useState(()=>document.createElement('div'))
+ const [inPlans,setInPlans]=useState(false)
+ React.useLayoutEffect(()=>{
+   const hero=section.current.querySelector('.stage')
+   const plans=document.querySelector('.plan-stage')
+   host.className='mobile-renderer'
+   function place(usePlans){
+     const target=usePlans ? plans : hero
+     if(host.parentNode===target)return
+     target.classList.remove('ready')
+     target.appendChild(host)
+     setInPlans(usePlans)
+   }
+   place(false)
+   const observer=new IntersectionObserver(([entry])=>{
+     place(entry.boundingClientRect.top < entry.rootBounds.bottom)
+   },{rootMargin:'0px 0px 100px 0px'})
+   observer.observe(plans)
+   return()=>{observer.disconnect();host.remove()}
+ },[host,section])
+ return createPortal(
+   <Scene mobile count={inPlans ? plan?.plates ?? 0 : undefined}
+     progress={progress} redraw={redraw} onFailure={onFailure}/>,host)
+}
+
 function App(){
  const section=useRef(null), progress=useRef(0), redraw=useRef(null), dialog=useRef(null)
  const [compact,setCompact]=useState(()=>matchMedia(mobileQuery).matches)
@@ -34,7 +61,7 @@ function App(){
    const mast=section.current.querySelector('.mast')
    let animation
    const root=document.querySelector('#root')
-   root.inert=true
+   root.inert=document.documentElement.classList.contains('opening')
    const stage=section.current.querySelector('.stage')
    let frame
    function reveal(){
@@ -46,8 +73,8 @@ function App(){
      root.inert=false
      document.documentElement.classList.remove('opening')
    }
-   frame=requestAnimationFrame(reveal)
-   const deadline=setTimeout(()=>{
+   if(root.inert)frame=requestAnimationFrame(reveal)
+   const deadline=root.inert && setTimeout(()=>{
      if(document.documentElement.classList.contains('opening') && !stage.classList.contains('ready') && !media.matches)fallback()
    },6000)
    function update(trackProgress){
@@ -75,6 +102,10 @@ function App(){
    function sync(){
      animation?.scrollTrigger?.kill()
      animation?.kill()
+     if(mobile.matches){
+       root.inert=false
+       document.documentElement.classList.remove('opening')
+     }
      setCompact(mobile.matches)
      setScene(!media.matches)
      update(0)
@@ -96,22 +127,26 @@ function App(){
  return <main><button className="trial" onClick={()=>contact(s.trial)}>{s.trial} <span aria-hidden="true">&#8599;</span></button>
  <div className="hero-track" ref={section}><div className="poster">
  <Header chat={()=>contact(s.whatsapp)}/>
- <div className="poster-copy"><h1>{['REP ONE','LOAD','LIFT'][beat]}<span>.</span></h1></div>
+ <div className="poster-copy"><h1>{['REP ONE','LOAD','LIFT'][beat]}<span>.</span></h1>
+   {compact && beat===0 && <p>3 gyms. CBD Belapur + Turbhe.</p>}
+ </div>
  <div className="studio" aria-hidden="true"/>
- <div className="stage" aria-hidden="true"><div className="still"><i/><b/><i/></div>{scene&&<SceneBoundary onFailure={fallback}><Suspense fallback={null}><Scene mobile={compact} progress={progress} redraw={redraw} onFailure={fallback}/></Suspense></SceneBoundary>}</div>
+ <div className="stage" aria-hidden="true"><div className="still"><i/><b/><i/></div>{scene&&<SceneBoundary onFailure={fallback}><Suspense fallback={null}>{compact
+   ? <MobileScene section={section} plan={plan} progress={progress} redraw={redraw} onFailure={fallback}/>
+   : <Scene progress={progress} redraw={redraw} onFailure={fallback}/>}</Suspense></SceneBoundary>}</div>
  <div className="plate-signature" aria-hidden="true">
-   <div className="signature-lines">{s.signatureLines.map(line=><div className="signature-row" key={line}>
+   {!compact && <div className="signature-lines">{s.signatureLines.map(line=><div className="signature-row" key={line}>
      <div className="signature-strip"><span>{line}</span><span>{line}</span></div>
-   </div>)}</div>
+   </div>)}</div>}
    <div className="plate-badge"><img src={s.logo} alt=""/></div>
  </div>
  </div>
  {/* Rest on the landed bar, loaded plates, lift and completed wipe. */}
- {[0,.27,.565,.78,1].map(position=>
+ {!compact && [0,.27,.565,.78,1].map(position=>
    <div key={position} aria-hidden="true" className="scene-stop" style={{top:'calc(var(--story-distance) * '+position+')'}}/>
  )}
  </div><Builder Scene={scene && !compact ? Scene : null} SceneBoundary={SceneBoundary} plan={plan} select={selectPlan} contact={contact}/>
- <Branches plan={plan}/>
+ <Branches compact={compact} plan={plan}/>
  <BranchSheet dialog={dialog} action={action} plan={plan}/></main>
 }
 const isContact=location.pathname.replace(/\/$/,'')==='/contact'

@@ -151,7 +151,6 @@ html:has(.hero-track.unavailable){scroll-snap-type:none}
   .studio{mask-image:none;background:radial-gradient(circle,#fff9,transparent 70%)}
 }
 @media (max-width:760px) and (prefers-reduced-motion:no-preference){
-  html{scroll-snap-type:y proximity}
   .hero-track:not(.unavailable){height:400svh;--story-distance:225svh}
 }
 :root{--crimson:linear-gradient(135deg,#d52632,#970d21 80%,#730b17)}

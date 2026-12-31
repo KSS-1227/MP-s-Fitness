@@ -52,3 +52,32 @@ html.contact-page{scroll-snap-type:none}
  .mast nav.expanded{animation:menu-in .16s ease-out}
  @keyframes menu-in{from{opacity:0;transform:translateY(-5px)}}
 }
+
+@media (max-width:760px),(pointer:coarse){
+  :root{--accent:#bc1729;--crimson:var(--accent)}
+  html{scroll-snap-type:none}
+  .mast [aria-current],.channels a,.poster h1 span{color:var(--accent)}
+  .trial,.actions button,.package-options button[aria-pressed=true]{border-color:var(--accent)}
+  .mobile-renderer{position:absolute;inset:0}
+  .stage:not(.ready) canvas,.plan-stage:not(.ready) canvas{visibility:hidden}
+  .poster-copy p{margin-top:12px;font-size:15px;font-weight:600}
+  .plate-signature{background:#090909}
+  .plate-badge::before{background:var(--accent)}
+  .branch-stop{
+    display:block;
+    min-height:0;
+    margin:12px 5vw;
+    padding:18px;
+    background:#18191a;
+    border:1px solid #393a3c;
+    border-radius:10px;
+  }
+  .branch-stop h2{font-size:32px;margin-bottom:8px}
+  .branch-info{width:100%}
+  .branch-info button,.branch-info .branch-chat{margin-top:10px;padding:10px}
+  .locations{margin-top:24px}
+}
+@media(max-width:600px){
+  .poster-copy{top:18svh}
+  .still{width:97%;left:1.5%;top:53.5%;height:4.8vw}
+}

@@ -36,8 +36,10 @@ function knurlTexture(){
  return texture
 }
 function Bar({progress,redraw,count,mobile}){
+ const rim=useMemo(()=>mobile ? getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() : '#981826',[mobile])
  const group=useRef(),stacks=useRef([]),collars=useRef([]),map=useMemo(faceTexture,[]),knurl=useMemo(knurlTexture,[])
  const load=useRef(0), hardware=useRef(), covers=useRef([]), hubs=useRef([])
+ useEffect(()=>()=>{map.dispose();knurl.dispose()},[map,knurl])
  const invalidate=useThree(state=>state.invalidate)
  useEffect(()=>{redraw.current=invalidate;invalidate();return()=>{redraw.current=null}},[invalidate,redraw])
  useEffect(()=>{invalidate()},[count,invalidate])
@@ -64,7 +66,7 @@ function Bar({progress,redraw,count,mobile}){
    }
    const p=progress.current, smooth=(a,b)=>T.MathUtils.smoothstep(p,a,b)
    const wide=window.matchMedia('(min-width:601px) and (min-aspect-ratio:1/1)').matches
-   const base=wide ? Math.min(size.width/16.8,size.height/5.8) : Math.min(size.width/7.65,size.height/5.8)
+   const base=wide ? Math.min(size.width/16.8,size.height/5.8) : Math.min(size.width/(mobile ? 7.22 : 7.65),size.height/5.8)
    const fall=Math.min(1,p/.22)**2
    const impact=T.MathUtils.clamp((p-.22)/(.333-.22),0,1)
    const bounce=Math.sin(impact*Math.PI*3)*(1-impact)
@@ -74,7 +76,7 @@ function Bar({progress,redraw,count,mobile}){
    camera.zoom=zoom;camera.updateProjectionMatrix()
    group.current.rotation.set(.08*(1-lift),angle,.22*(1-lift)+bounce*.025)
    const centerX=wide ? size.width*.235*(1-smooth(.83,.97))/zoom : 0
-   const centerY=(.035-.085*fall+.023*bounce+.16*lift)*(1-wipe)*size.height/zoom
+   const centerY=((mobile && !wide ? -.035 : .035)-.085*fall+.023*bounce+.16*lift)*(1-wipe)*size.height/zoom
    group.current.position.set(centerX-2.39*Math.cos(angle)*wipe,centerY,0)
    stacks.current.forEach((plate,index)=>{
      const pair=index%3, start=1/3+pair/6, travel=smooth(start,start+1/6)
@@ -99,13 +101,13 @@ function Bar({progress,redraw,count,mobile}){
  {Array.from({length:mobile?6:18},(_,i)=><React.Fragment key={i}>{ring(side*(3.32+i*(mobile ? .06 : .02)),.19,.008,'#757779')}</React.Fragment>)}
  </group>)}</group>{[-1,1].map((side,k)=><group key={side}>
  {(count===undefined?[0,1]:[0,1,2]).map((n)=><group key={n} ref={el=>stacks.current[k*3+n]=el}>{cylinder(0,1.22,.31,'#242627',.42,.43)}
- {[1,-1].map(f=><group key={f}>{ring(f*.144,1.16,.064,'#981826')}{ring(f*.165,.76,.032,'#393b3c')}
+ {[1,-1].map(f=><group key={f}>{ring(f*.144,1.16,.064,rim)}{ring(f*.165,.76,.032,'#393b3c')}
  <mesh position-x={f*.158} rotation-y={f*Math.PI/2}><circleGeometry args={[1.16,80]}/><meshStandardMaterial map={map} roughness={.48} metalness={.36}/></mesh>{n===1&&<mesh position-x={f*.162} rotation-y={f*Math.PI/2}><circleGeometry args={[1.16,80]}/><meshBasicMaterial ref={el=>{if(el)covers.current[k*2+(f===1?0:1)]=el}} transparent opacity={0} color="#090909" toneMapped={false}/></mesh>}
  <group ref={el=>{if(el)hubs.current[k*6+n*2+(f===1?0:1)]=el}}>{cylinder(f*.17,.33,.035,'#777b80',.92)}</group></group>)}</group>)}</group>)}</group>
 }
 export default function Scene({progress,redraw,onFailure,count,mobile=false}){
  const [lost,setLost]=useState(false)
  if(lost)return null
- return <Canvas frameloop="demand" orthographic dpr={mobile?1:[1,1.4]} camera={{position:[0,0,9],zoom:60}} gl={options=>{try{return new T.WebGLRenderer({...options,alpha:true,antialias:!mobile,powerPreference:'low-power'})}catch(error){onFailure();throw error}}} style={{position:'absolute',inset:0}}  onCreated={({gl})=>{gl.domElement.addEventListener('webglcontextlost',()=>{setLost(true);onFailure()},{once:true})}}><ambientLight intensity={1.2}/><directionalLight position={[-3,6,4]} intensity={3}/><Environment resolution={64}><Lightformer intensity={5} position={[0,4,2]} scale={[12,2,1]} rotation-x={Math.PI/2}/><Lightformer intensity={4} position={[0,0,5]} scale={[10,1,1]}/><Lightformer intensity={3} position={[-4,-3,-2]} scale={[8,2,1]}/></Environment><Bar mobile={mobile} count={count} progress={progress} redraw={redraw}/></Canvas>
+ return <Canvas frameloop="demand" orthographic dpr={mobile ? [1,1.5] : [1,1.4]} camera={{position:[0,0,9],zoom:60}} gl={options=>{try{return new T.WebGLRenderer({...options,alpha:true,antialias:true,powerPreference:'low-power'})}catch(error){onFailure();throw error}}} style={{position:'absolute',inset:0}}  onCreated={({gl})=>{gl.domElement.addEventListener('webglcontextlost',()=>{setLost(true);onFailure()},{once:true})}}><ambientLight intensity={1.2}/><directionalLight position={[-3,6,4]} intensity={3}/><Environment resolution={64}><Lightformer intensity={5} position={[0,4,2]} scale={[12,2,1]} rotation-x={Math.PI/2}/><Lightformer intensity={4} position={[0,0,5]} scale={[10,1,1]}/><Lightformer intensity={3} position={[-4,-3,-2]} scale={[8,2,1]}/></Environment><Bar key={count===undefined?'hero':'plans'} mobile={mobile} count={count} progress={progress} redraw={redraw}/></Canvas>
 }
 
