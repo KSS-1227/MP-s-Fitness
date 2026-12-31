@@ -89,9 +89,9 @@ function Bar({progress,redraw,count,mobile}){
      collar.scale.setScalar(smooth(.615,.64))
      collar.position.x=(i===0?-1:1)*(T.MathUtils.lerp(3.6,2.79,smooth(.615,2/3))-3.16)
    })
-   const finish=smooth(.89,.99), metalSize=1-.85*finish
+   const finish=smooth(.89,.99), metalSize=1-.75*finish
    hardware.current.scale.set(1,metalSize,metalSize)
-   covers.current.forEach(material=>{material.opacity=finish})
+   covers.current.forEach(material=>{material.opacity=finish*.72})
    hubs.current.forEach(hub=>hub.scale.set(1,metalSize,metalSize))
    gl.domElement.closest('.stage')?.classList.add('ready')
  })
@@ -108,6 +108,6 @@ function Bar({progress,redraw,count,mobile}){
 export default function Scene({progress,redraw,onFailure,count,mobile=false}){
  const [lost,setLost]=useState(false)
  if(lost)return null
- return <Canvas frameloop="demand" orthographic dpr={mobile ? [1,1.5] : [1,1.4]} camera={{position:[0,0,9],zoom:60}} gl={options=>{try{return new T.WebGLRenderer({...options,alpha:true,antialias:true,powerPreference:'low-power'})}catch(error){onFailure();throw error}}} style={{position:'absolute',inset:0}}  onCreated={({gl})=>{gl.domElement.addEventListener('webglcontextlost',()=>{setLost(true);onFailure()},{once:true})}}><ambientLight intensity={1.2}/><directionalLight position={[-3,6,4]} intensity={3}/><Environment resolution={64}><Lightformer intensity={5} position={[0,4,2]} scale={[12,2,1]} rotation-x={Math.PI/2}/><Lightformer intensity={4} position={[0,0,5]} scale={[10,1,1]}/><Lightformer intensity={3} position={[-4,-3,-2]} scale={[8,2,1]}/></Environment><Bar key={count===undefined?'hero':'plans'} mobile={mobile} count={count} progress={progress} redraw={redraw}/></Canvas>
+ return <Canvas frameloop="demand" orthographic dpr={mobile ? [1,1.5] : [1,1.4]} camera={{position:[0,0,9],zoom:60}} gl={options=>{try{return new T.WebGLRenderer({...options,alpha:true,antialias:true,powerPreference:'low-power'})}catch(error){onFailure();throw error}}} style={{position:'absolute',inset:0}}  onCreated={({gl})=>{gl.domElement.addEventListener('webglcontextlost',()=>{if(gl.domElement.isConnected){setLost(true);onFailure()}},{once:true})}}><ambientLight intensity={1.2}/><directionalLight position={[-3,6,4]} intensity={3}/><Environment resolution={64}><Lightformer intensity={5} position={[0,4,2]} scale={[12,2,1]} rotation-x={Math.PI/2}/><Lightformer intensity={4} position={[0,0,5]} scale={[10,1,1]}/><Lightformer intensity={3} position={[-4,-3,-2]} scale={[8,2,1]}/></Environment><Bar key={count===undefined?'hero':'plans'} mobile={mobile} count={count} progress={progress} redraw={redraw}/></Canvas>
 }
 

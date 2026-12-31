@@ -10,6 +10,7 @@ import '@fontsource/inter/latin-600.css'
 import './style.css'
 import {Header,Footer,Contact} from './Contact'
 import './contact.css'
+import Signature from './Signature'
 import Branches from './Branches'
 import {Builder,BranchSheet} from './Builder'
 gsap.registerPlugin(ScrollTrigger)
@@ -77,8 +78,7 @@ function App(){
    const deadline=root.inert && setTimeout(()=>{
      if(document.documentElement.classList.contains('opening') && !stage.classList.contains('ready') && !media.matches)fallback()
    },6000)
-   function update(trackProgress){
-     const p=Math.min(1,trackProgress*4/3)
+   function update(p){
      if(p===progress.current && p===1)return
      progress.current=p
      const beat=Math.min(2,Math.floor(p*3))
@@ -87,11 +87,6 @@ function App(){
      const shift=Math.max(0,1-offset/.11)*(beat>0?1:0)-Math.max(0,(offset-.89)/.11)*(beat<2?1:0)
      section.current.style.setProperty('--shift',shift*100+'%')
      section.current.style.setProperty('--light',1-Math.min(1,Math.max(0,(p-.72)/.12)))
-     const reveal=gsap.utils.clamp(0,1,(p-.86)/.085)
-     const eased=reveal*reveal*(3-2*reveal)
-     section.current.style.setProperty('--badge-opacity',eased)
-     section.current.style.setProperty('--badge-scale',.45+.55*eased)
-     section.current.classList.toggle('signature-visible',reveal>0)
      const impact=Math.max(0,Math.min(1,(p-.22)/.11))
      section.current.style.setProperty('--impact',Math.sin(impact*Math.PI*5)*(1-impact)*13+'px')
      const fade=Math.min(1,Math.max(0,(p-.74)/.09))
@@ -113,7 +108,7 @@ function App(){
      const state={position:0}
      animation=gsap.to(state,{
        position:1,ease:'none',onUpdate:()=>update(state.position),
-       scrollTrigger:{trigger:section.current,start:'top top',end:()=>'+='+ (section.current.offsetHeight-section.current.querySelector('.poster').offsetHeight),scrub:mobile.matches ? .2 : .42}
+       scrollTrigger:{trigger:section.current,start:'top top',end:()=>'+='+section.current.querySelector('.signature-track').offsetTop,scrub:mobile.matches ? .2 : .42}
      })
      animation.progress(animation.scrollTrigger.progress)
    }
@@ -134,13 +129,8 @@ function App(){
  <div className="stage" aria-hidden="true"><div className="still"><i/><b/><i/></div>{scene&&<SceneBoundary onFailure={fallback}><Suspense fallback={null}>{compact
    ? <MobileScene section={section} plan={plan} progress={progress} redraw={redraw} onFailure={fallback}/>
    : <Scene progress={progress} redraw={redraw} onFailure={fallback}/>}</Suspense></SceneBoundary>}</div>
- <div className="plate-signature" aria-hidden="true">
-   {!compact && <div className="signature-lines">{s.signatureLines.map(line=><div className="signature-row" key={line}>
-     <div className="signature-strip"><span>{line}</span><span>{line}</span></div>
-   </div>)}</div>}
-   <div className="plate-badge"><img src={s.logo} alt=""/></div>
  </div>
- </div>
+ <Signature/>
  {/* Rest on the landed bar, loaded plates, lift and completed wipe. */}
  {!compact && [0,.27,.565,.78,1].map(position=>
    <div key={position} aria-hidden="true" className="scene-stop" style={{top:'calc(var(--story-distance) * '+position+')'}}/>

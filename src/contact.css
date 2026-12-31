@@ -61,8 +61,6 @@ html.contact-page{scroll-snap-type:none}
   .mobile-renderer{position:absolute;inset:0}
   .stage:not(.ready) canvas,.plan-stage:not(.ready) canvas{visibility:hidden}
   .poster-copy p{margin-top:12px;font-size:15px;font-weight:600}
-  .plate-signature{background:#090909}
-  .plate-badge::before{background:var(--accent)}
   .branch-stop{
     display:block;
     min-height:0;

@@ -106,45 +106,6 @@ h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;font-styl
 
 html:has(.hero-track.unavailable){scroll-snap-type:none}
 
-.plate-badge{
-  display:none;
-  position:absolute;
-  left:50%;
-  top:50%;
-  width:min(62vw,46svh,430px);
-  aspect-ratio:1;
-  place-items:center;
-  border-radius:50%;
-  border:1px solid #494949;
-  background:radial-gradient(circle at 35% 22%,#292929,#151515 60%,#101010);
-  box-shadow:inset 0 0 0 4px #181818,inset 0 0 0 5px #303030,0 9px 25px #0008;
-  opacity:var(--badge-opacity,0);
-  transform:translate(-50%,-50%) scale(var(--badge-scale,.45));
-  pointer-events:none;
-}
-.plate-signature .plate-badge{display:grid}
-.plate-badge img{width:87%;filter:brightness(0) invert(1);transform:rotate(-8deg)}
-.plate-signature{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:var(--badge-opacity,0);overflow:hidden}
- .signature-lines{position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);color:#ccc;font:italic 800 clamp(46px,7vw,116px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
-.signature-row{overflow:hidden}
-.signature-row + .signature-row{color:#999;font:italic 400 .77em/1.2 Georgia,serif;text-transform:none}
-.signature-strip{width:max-content;display:flex;animation:signature-scroll 28s linear infinite;animation-play-state:paused}
-.signature-strip span{white-space:nowrap;padding-inline-end:.55em}
-.signature-row + .signature-row .signature-strip{animation-direction:reverse;animation-duration:34s}
-.hero-track.signature-visible .signature-strip{animation-play-state:running}
-@keyframes signature-scroll{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.signature-strip{animation:none}}
-/* A brushed steel rim frames the logo as the plate approaches. */
-.plate-badge::before{
-  content:"";position:absolute;inset:4%;border-radius:50%;padding:2px;
-  background:conic-gradient(from -45deg,#333,#eee 14%,#555 26%,#222 48%,#ccc 68%,#444 82%,#333);
-  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  mask-composite:exclude;
-}
-.plate-badge img{width:79%;filter:brightness(0) invert(1) drop-shadow(0 3px 4px #000)}
-.signature-lines{transform:translateY(-50%) skewY(-3deg)}
-.signature-row:first-child{color:#f0f0ee}
-
 .hero-track{--story-distance:300svh}
 @media (max-width:760px),(pointer:coarse){
   .stage canvas{filter:none}
@@ -166,5 +127,4 @@ html:has(.hero-track.unavailable){scroll-snap-type:none}
   color:white;
 }
 .package-options button[aria-pressed=true] :is(small,.option-mark){color:#fff}
-.plate-badge::before{background:conic-gradient(from -45deg,#600817,#ff7479,#9d1222,#580812,#da2536,#600817)}
-.weight-face strong,.signature-row + .signature-row{color:#fa5964}
+.weight-face strong{color:#fa5964}
