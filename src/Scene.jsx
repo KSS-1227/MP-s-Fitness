@@ -35,7 +35,7 @@ function knurlTexture(){
  texture.repeat.set(7,13)
  return texture
 }
-function Bar({progress,redraw,count}){
+function Bar({progress,redraw,count,mobile}){
  const group=useRef(),stacks=useRef([]),collars=useRef([]),map=useMemo(faceTexture,[]),knurl=useMemo(knurlTexture,[])
  const load=useRef(0), hardware=useRef(), covers=useRef([]), hubs=useRef([])
  const invalidate=useThree(state=>state.invalidate)
@@ -94,18 +94,18 @@ function Bar({progress,redraw,count}){
    gl.domElement.closest('.stage')?.classList.add('ready')
  })
  const cylinder=(x,r,length,color,metal=0.6,rough=.28)=> <mesh position-x={x} rotation-z={Math.PI/2}><cylinderGeometry args={[r,r,length,64]}/><meshStandardMaterial color={color} metalness={metal} roughness={rough}/></mesh>
- const ring=(x,r,t,color)=><mesh position-x={x} rotation-y={Math.PI/2}><torusGeometry args={[r,t,8,80]}/><meshStandardMaterial color={color} metalness={.55} roughness={.37}/></mesh>
+ const ring=(x,r,t,color)=><mesh position-x={x} rotation-y={Math.PI/2}><torusGeometry args={[r,t,mobile?5:8,mobile?40:80]}/><meshStandardMaterial color={color} metalness={.55} roughness={.37}/></mesh>
  return <group ref={group}><group ref={hardware}>{cylinder(0,.115,7.35,'#dadcde',.96)}{[-1,1].map((side,k)=><group key={side}><mesh position-x={side*.99} rotation-z={Math.PI/2}><cylinderGeometry args={[.119,.119,1.4,48]}/><meshStandardMaterial map={knurl} bumpMap={knurl} bumpScale={.012} metalness={.9} roughness={.36}/></mesh>{cylinder(side*2.85,.19,1.66,'#dee1e5',.96)}{ <group ref={el=>collars.current[k]=el}>{cylinder(side*3.16,.285,.28,'#96999b',.68)}</group>}
- {Array.from({length:18},(_,i)=><React.Fragment key={i}>{ring(side*(3.32+i*.02),.19,.008,'#757779')}</React.Fragment>)}
+ {Array.from({length:mobile?6:18},(_,i)=><React.Fragment key={i}>{ring(side*(3.32+i*(mobile ? .06 : .02)),.19,.008,'#757779')}</React.Fragment>)}
  </group>)}</group>{[-1,1].map((side,k)=><group key={side}>
- {[0,1,2].map((n)=><group key={n} ref={el=>stacks.current[k*3+n]=el}>{cylinder(0,1.22,.31,'#242627',.42,.43)}
- {[1,-1].map(f=><group key={f}>{ring(f*.144,1.16,.064,'#353738')}{ring(f*.165,.76,.032,'#393b3c')}
+ {(count===undefined?[0,1]:[0,1,2]).map((n)=><group key={n} ref={el=>stacks.current[k*3+n]=el}>{cylinder(0,1.22,.31,'#242627',.42,.43)}
+ {[1,-1].map(f=><group key={f}>{ring(f*.144,1.16,.064,'#981826')}{ring(f*.165,.76,.032,'#393b3c')}
  <mesh position-x={f*.158} rotation-y={f*Math.PI/2}><circleGeometry args={[1.16,80]}/><meshStandardMaterial map={map} roughness={.48} metalness={.36}/></mesh>{n===1&&<mesh position-x={f*.162} rotation-y={f*Math.PI/2}><circleGeometry args={[1.16,80]}/><meshBasicMaterial ref={el=>{if(el)covers.current[k*2+(f===1?0:1)]=el}} transparent opacity={0} color="#090909" toneMapped={false}/></mesh>}
  <group ref={el=>{if(el)hubs.current[k*6+n*2+(f===1?0:1)]=el}}>{cylinder(f*.17,.33,.035,'#777b80',.92)}</group></group>)}</group>)}</group>)}</group>
 }
-export default function Scene({progress,redraw,onFailure,count}){
+export default function Scene({progress,redraw,onFailure,count,mobile=false}){
  const [lost,setLost]=useState(false)
  if(lost)return null
- return <Canvas frameloop="demand" orthographic dpr={[1,1.4]} camera={{position:[0,0,9],zoom:60}} gl={options=>{try{return new T.WebGLRenderer({...options,alpha:true,antialias:true,powerPreference:'low-power'})}catch(error){onFailure();throw error}}} style={{position:'absolute',inset:0}}  onCreated={({gl})=>{gl.domElement.addEventListener('webglcontextlost',()=>{setLost(true);onFailure()},{once:true})}}><ambientLight intensity={1.2}/><directionalLight position={[-3,6,4]} intensity={3}/><Environment resolution={64}><Lightformer intensity={5} position={[0,4,2]} scale={[12,2,1]} rotation-x={Math.PI/2}/><Lightformer intensity={4} position={[0,0,5]} scale={[10,1,1]}/><Lightformer intensity={3} position={[-4,-3,-2]} scale={[8,2,1]}/></Environment><Bar count={count} progress={progress} redraw={redraw}/></Canvas>
+ return <Canvas frameloop="demand" orthographic dpr={mobile?1:[1,1.4]} camera={{position:[0,0,9],zoom:60}} gl={options=>{try{return new T.WebGLRenderer({...options,alpha:true,antialias:!mobile,powerPreference:'low-power'})}catch(error){onFailure();throw error}}} style={{position:'absolute',inset:0}}  onCreated={({gl})=>{gl.domElement.addEventListener('webglcontextlost',()=>{setLost(true);onFailure()},{once:true})}}><ambientLight intensity={1.2}/><directionalLight position={[-3,6,4]} intensity={3}/><Environment resolution={64}><Lightformer intensity={5} position={[0,4,2]} scale={[12,2,1]} rotation-x={Math.PI/2}/><Lightformer intensity={4} position={[0,0,5]} scale={[10,1,1]}/><Lightformer intensity={3} position={[-4,-3,-2]} scale={[8,2,1]}/></Environment><Bar mobile={mobile} count={count} progress={progress} redraw={redraw}/></Canvas>
 }
 

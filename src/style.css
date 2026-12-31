@@ -144,8 +144,28 @@ html:has(.hero-track.unavailable){scroll-snap-type:none}
 .plate-badge img{width:79%;filter:brightness(0) invert(1) drop-shadow(0 3px 4px #000)}
 .signature-lines{transform:translateY(-50%) skewY(-3deg)}
 .signature-row:first-child{color:#f0f0ee}
-@media(max-width:760px) and (prefers-reduced-motion:no-preference){
-  html{scroll-snap-type:none}
-  .hero-track:not(.unavailable){height:300svh}
-  .hero-track:not(.unavailable) .scene-stop{display:none}
+
+.hero-track{--story-distance:300svh}
+@media (max-width:760px),(pointer:coarse){
+  .stage canvas{filter:none}
+  .studio{mask-image:none;background:radial-gradient(circle,#fff9,transparent 70%)}
 }
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  html{scroll-snap-type:y proximity}
+  .hero-track:not(.unavailable){height:400svh;--story-distance:225svh}
+}
+:root{--crimson:linear-gradient(135deg,#d52632,#970d21 80%,#730b17)}
+.poster h1 span{color:#bc1729}
+.trial,.actions button,.branch-info .branch-chat{
+  background:var(--crimson);
+  border-color:#ec586155;
+  color:white;
+}
+.package-options button[aria-pressed=true]{
+  background:var(--crimson);
+  border-color:#ec5861;
+  color:white;
+}
+.package-options button[aria-pressed=true] :is(small,.option-mark){color:#fff}
+.plate-badge::before{background:conic-gradient(from -45deg,#600817,#ff7479,#9d1222,#580812,#da2536,#600817)}
+.weight-face strong,.signature-row + .signature-row{color:#fa5964}

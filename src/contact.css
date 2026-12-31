@@ -1,3 +1,5 @@
+.contact-title a[href],.write-link,#inquiry button:enabled{background:var(--crimson);color:white}
+.mast [aria-current],.channels a{color:#a50e20}
 html.contact-page{scroll-snap-type:none}
 .mast{z-index:4}
 .mast nav,.channels{display:flex;align-items:center;gap:28px;font-size:14px;font-weight:600}

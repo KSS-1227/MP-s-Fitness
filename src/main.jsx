@@ -12,6 +12,7 @@ import './contact.css'
 import Branches from './Branches'
 import {Builder,BranchSheet} from './Builder'
 gsap.registerPlugin(ScrollTrigger)
+ScrollTrigger.config({ignoreMobileResize:true})
 const Scene=lazy(()=>import('./Scene'))
 class SceneBoundary extends React.Component {
  state={failed:false}
@@ -24,11 +25,13 @@ const mobileQuery='(max-width:760px), (pointer:coarse)'
 
 function App(){
  const section=useRef(null), progress=useRef(0), redraw=useRef(null), dialog=useRef(null)
+ const [compact,setCompact]=useState(()=>matchMedia(mobileQuery).matches)
  const [plan,selectPlan]=useState(null), [action,setAction]=useState('')
  const [scene,setScene]=useState(false), [beat,setBeat]=useState(0)
  useEffect(()=>{
    const media=matchMedia('(prefers-reduced-motion: reduce)')
    const mobile=matchMedia(mobileQuery)
+   const mast=section.current.querySelector('.mast')
    let animation
    const root=document.querySelector('#root')
    root.inert=true
@@ -49,6 +52,7 @@ function App(){
    },6000)
    function update(trackProgress){
      const p=Math.min(1,trackProgress*4/3)
+     if(p===progress.current && p===1)return
      progress.current=p
      const beat=Math.min(2,Math.floor(p*3))
      setBeat(beat)
@@ -65,19 +69,20 @@ function App(){
      section.current.style.setProperty('--impact',Math.sin(impact*Math.PI*5)*(1-impact)*13+'px')
      const fade=Math.min(1,Math.max(0,(p-.74)/.09))
      section.current.style.setProperty('--ink',1-fade)
-     section.current.querySelector('.mast').inert=fade===1
+     if(mast.inert!==(fade===1))mast.inert=fade===1
      redraw.current?.()
    }
    function sync(){
      animation?.scrollTrigger?.kill()
      animation?.kill()
+     setCompact(mobile.matches)
      setScene(!media.matches)
      update(0)
      if(media.matches)return
      const state={position:0}
      animation=gsap.to(state,{
        position:1,ease:'none',onUpdate:()=>update(state.position),
-       scrollTrigger:{trigger:section.current,start:'top top',end:()=>'+='+ (section.current.offsetHeight-section.current.querySelector('.poster').offsetHeight),scrub:mobile.matches?true:.42}
+       scrollTrigger:{trigger:section.current,start:'top top',end:()=>'+='+ (section.current.offsetHeight-section.current.querySelector('.poster').offsetHeight),scrub:mobile.matches ? .2 : .42}
      })
      animation.progress(animation.scrollTrigger.progress)
    }
@@ -91,9 +96,9 @@ function App(){
  return <main><button className="trial" onClick={()=>contact(s.trial)}>{s.trial} <span aria-hidden="true">&#8599;</span></button>
  <div className="hero-track" ref={section}><div className="poster">
  <Header chat={()=>contact(s.whatsapp)}/>
- <div className="poster-copy"><h1>{['REP ONE.','LOAD.','LIFT.'][beat]}</h1></div>
+ <div className="poster-copy"><h1>{['REP ONE','LOAD','LIFT'][beat]}<span>.</span></h1></div>
  <div className="studio" aria-hidden="true"/>
- <div className="stage" aria-hidden="true"><div className="still"><i/><b/><i/></div>{scene&&<SceneBoundary onFailure={fallback}><Suspense fallback={null}><Scene progress={progress} redraw={redraw} onFailure={fallback}/></Suspense></SceneBoundary>}</div>
+ <div className="stage" aria-hidden="true"><div className="still"><i/><b/><i/></div>{scene&&<SceneBoundary onFailure={fallback}><Suspense fallback={null}><Scene mobile={compact} progress={progress} redraw={redraw} onFailure={fallback}/></Suspense></SceneBoundary>}</div>
  <div className="plate-signature" aria-hidden="true">
    <div className="signature-lines">{s.signatureLines.map(line=><div className="signature-row" key={line}>
      <div className="signature-strip"><span>{line}</span><span>{line}</span></div>
@@ -102,10 +107,10 @@ function App(){
  </div>
  </div>
  {/* Rest on the landed bar, loaded plates, lift and completed wipe. */}
- {[0,.265,.55,.78,1,1.28].map(position=>
-   <div key={position} aria-hidden="true" className="scene-stop" style={{top:position*300+'svh'}}/>
+ {[0,.27,.565,.78,1].map(position=>
+   <div key={position} aria-hidden="true" className="scene-stop" style={{top:'calc(var(--story-distance) * '+position+')'}}/>
  )}
- </div><Builder Scene={scene?Scene:null} SceneBoundary={SceneBoundary} plan={plan} select={selectPlan} contact={contact}/>
+ </div><Builder Scene={scene && !compact ? Scene : null} SceneBoundary={SceneBoundary} plan={plan} select={selectPlan} contact={contact}/>
  <Branches plan={plan}/>
  <BranchSheet dialog={dialog} action={action} plan={plan}/></main>
 }

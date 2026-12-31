@@ -8,6 +8,7 @@ if (location.pathname.replace(/\/$/, '') !== '/contact') {
 #opening-screen{display:none}
 html.opening,html.opening body{overflow:hidden}
 .opening #opening-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#0e0f10;color:#fafafa;font:italic bold 24px Arial,sans-serif;touch-action:none}
+#opening-screen::after{content:"";position:absolute;top:calc(50% + 24px);width:64px;height:3px;background:linear-gradient(90deg,#990d20,#f13d48)}
 </style>
 <div id="opening-screen" role="status" aria-label="Loading MP's Fitness World">MP’s Fitness World</div>
 <div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
