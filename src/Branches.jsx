@@ -42,15 +42,15 @@ export default function Branches({plan,compact}){
  return <>
    {site.branchContacts.map((branch,index)=>{
      const number=branch.whatsapp.replace(/\D/g,'')
-     const message=site.message(branch.name,plan?.name,false)
+     const message=site.message(branch.name,plan?.name)
      return <section className="branch-stop" id={'branch-'+index} key={branch.name} aria-labelledby={'name-'+index}>
        <h2 id={'name-'+index}>{branch.name}</h2>
        {!compact && <Plate index={index}/>}
        <div className="branch-info">
-         <p>{branch.address}</p><p>{branch.timings}</p>
+         {branch.address&&<p>{branch.address}</p>}{branch.timings&&<p>{branch.timings}</p>}
          {branch.map.trim()&&<a href={branch.map} target="_blank" rel="noopener noreferrer">{site.mapLabel} ↗</a>}
          {number?<a className="branch-chat" href={'https://wa.me/'+number+'?text='+encodeURIComponent(message)} target="_blank" rel="noopener noreferrer">{site.whatsapp} ↗</a>
-           :<button disabled>WhatsApp · {site.manual}</button>}
+           :<a className="branch-chat" href={branch.href}>View branch ↗</a>}
        </div>
      </section>
    })}

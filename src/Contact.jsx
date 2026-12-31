@@ -1,7 +1,7 @@
 import React,{useState,useRef} from 'react'
 import {site as s} from './site'
 
-export function Header({chat}){
+export function Header(){
  const [open,setOpen]=useState(false)
  const toggle=useRef(null)
  return <header className="mast" onKeyDown={event=>{
@@ -11,7 +11,6 @@ export function Header({chat}){
    <button ref={toggle} className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={()=>setOpen(!open)}>{open?'Close ×':'Menu ☰'}</button>
    <nav id="navigation" className={open?'expanded':''}>
      {s.pages.map(page=><a key={page.href} href={page.href} aria-current={(location.pathname.replace(/\/$/,'')||'/')===page.href?'page':undefined}>{page.name}</a>)}
-     {chat?<button onClick={()=>{setOpen(false);chat()}}>{s.whatsapp} ↗</button>:<a className="write-link" href="#inquiry" onClick={()=>setOpen(false)}>Message us ↓</a>}
    </nav>
  </header>
 }
@@ -19,7 +18,7 @@ export function Header({chat}){
 export function Footer(){
  return <footer className="locations">
    <a href="/"><img src={s.logo} alt={s.brand}/></a>
-   <nav aria-label="Branches">{s.branchContacts.map((branch,index)=><a key={branch.name} href={'#branch-'+index}>{branch.name}</a>)}</nav>
+   <nav aria-label="Branches">{s.branchContacts.map(branch=><a key={branch.name} href={branch.href}>{branch.name}</a>)}</nav>
    <nav aria-label="Pages">{s.pages.map(page=><a key={page.href} href={page.href}>{page.name}</a>)}</nav>
  </footer>
 }
@@ -29,14 +28,14 @@ function Directory({branch,index}){
  const number=digits(branch.whatsapp)
  const call=digits(branch.phone)
  return <article id={'branch-'+index} className="directory">
-   <h2>{branch.name}</h2>
-   <p>{branch.address}</p><p>{branch.timings}</p>
-   <div className="channels">
-     {branch.map.trim()?<a href={branch.map} target="_blank" rel="noreferrer">{s.mapLabel} ↗</a>:<span>{s.mapPending}</span>}
-     {call?<a href={'tel:+'+call}>Call ↗</a>:<span>Call</span>}
-     {number?<a href={'https://wa.me/'+number+'?text='+encodeURIComponent(s.message(branch.name))} target="_blank" rel="noreferrer">WhatsApp ↗</a>:<span>WhatsApp</span>}
-   </div>
-   {(!number||!call)&&<small>{!number&&!call?'':number?'Call · ':'WhatsApp · '}{s.manual}</small>}
+   <h2><a href={branch.href}>{branch.name} ↗</a></h2>
+   {branch.address && <p>{branch.address}</p>}
+   {branch.timings && <p>{branch.timings}</p>}
+   {(branch.map || call || number) && <div className="channels">
+     {branch.map && <a href={branch.map} target="_blank" rel="noreferrer">{s.mapLabel} ↗</a>}
+     {call && <a href={'tel:+'+call}>Call ↗</a>}
+     {number && <a href={'https://wa.me/'+number+'?text='+encodeURIComponent(s.message(branch.name))}>WhatsApp ↗</a>}
+   </div>}
  </article>
 }
 
@@ -82,18 +81,40 @@ function Inquiry(){
    {field('name','Name',<input placeholder="Your name"/>)}
    {field('phone','Phone',<input type="tel" placeholder="Phone number"/>)}
    {field('branch','Branch',<select value={branch} onChange={event=>setBranch(event.target.value)}>
-     <option value="">Choose a branch</option>{s.branchContacts.map(item=><option key={item.name}>{item.name}</option>)}
+     <option value="">Choose a branch</option>{s.branchContacts.filter(item=>item.whatsapp).map(item=><option key={item.name}>{item.name}</option>)}
    </select>)}
-   {field('plan','Plan (optional)',<select><option value="">No preference</option>{s.packages.map(item=><option key={item.name}>{item.name}</option>)}</select>)}
+   {s.packages.length>0 && field('plan','Plan (optional)',<select><option value="">No preference</option>{s.packages.map(item=><option key={item.name}>{item.name}</option>)}</select>)}
    {field('message','Message',<textarea rows="3" placeholder="What would you like to know?"/>)}
    <button disabled={!number}>Open WhatsApp <span>↗</span></button>
  </form>
 }
 
+function BranchLinks({exclude}){
+ return <div className="branch-links">
+   {s.branchContacts.map((branch,index)=>branch!==exclude &&
+     <Directory key={branch.href} branch={branch} index={index}/>)}
+ </div>
+}
+
+export function SectionPage({page,branch}){
+ const plans=page.href==='/membership'
+ return <main className="contact section-page">
+   <Header/>
+   <div className="contact-title"><h1>{page.name}<span>.</span></h1></div>
+   {plans && <p>Membership details are coming soon.</p>}
+   {branch && <p>{s.location}</p>}
+   {(branch || plans) && <h2 className="section-label">{branch?'Other branches':'Branches'}</h2>}
+   <BranchLinks exclude={branch}/>
+ </main>
+}
+
 export function Contact(){
+ const canMessage=s.branchContacts.some(branch=>branch.whatsapp)
+ const hasContact=s.branchContacts.some(branch=>branch.whatsapp || branch.phone || branch.map)
  return <main className="contact">
    <Header/>
-   <div className="contact-title"><h1>Contact.</h1><a href="#inquiry" aria-label="Go to message form">↘</a></div>
-   <div className="contact-grid"><div>{s.branchContacts.map((branch,index)=><Directory key={branch.name} branch={branch} index={index}/>)}</div><Inquiry/></div>
+   <div className="contact-title"><h1>Contact.</h1>{canMessage && <a href="#inquiry" aria-label="Go to message form">↘</a>}</div>
+   {!hasContact && <p className="contact-note">Branch contact details are coming soon.</p>}
+   <div className={canMessage?'contact-grid':''}><BranchLinks/>{canMessage && <Inquiry/>}</div>
  </main>
 }

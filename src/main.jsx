@@ -8,11 +8,11 @@ import '@fontsource/barlow-condensed/latin-800-italic.css'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-600.css'
 import './style.css'
-import {Header,Footer,Contact} from './Contact'
+import {Header,Footer,Contact,SectionPage} from './Contact'
 import './contact.css'
 import Signature from './Signature'
 import Branches from './Branches'
-import {Builder,BranchSheet} from './Builder'
+import {Builder} from './Builder'
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ignoreMobileResize:true})
 const Scene=lazy(()=>import('./Scene'))
@@ -52,9 +52,9 @@ function MobileScene({section,plan,progress,redraw,onFailure}){
 }
 
 function App(){
- const section=useRef(null), progress=useRef(0), redraw=useRef(null), dialog=useRef(null)
+ const section=useRef(null), progress=useRef(0), redraw=useRef(null)
  const [compact,setCompact]=useState(()=>matchMedia(mobileQuery).matches)
- const [plan,selectPlan]=useState(null), [action,setAction]=useState('')
+ const [plan,selectPlan]=useState(null)
  const [scene,setScene]=useState(false), [beat,setBeat]=useState(0)
  useEffect(()=>{
    const media=matchMedia('(prefers-reduced-motion: reduce)')
@@ -118,10 +118,9 @@ function App(){
    return()=>{mobile.removeEventListener('change',sync);cancelAnimationFrame(frame);clearTimeout(deadline);root.inert=false;animation?.scrollTrigger?.kill();animation?.kill();media.removeEventListener('change',sync)}
  },[])
  function fallback(){section.current.classList.add('unavailable');setScene(false);setBeat(0);ScrollTrigger.refresh()}
- function contact(label){setAction(label);dialog.current.showModal()}
- return <main><button className="trial" onClick={()=>contact(s.trial)}>{s.trial} <span aria-hidden="true">&#8599;</span></button>
+ return <main><a className="trial" href="/branches">Find a branch <span aria-hidden="true">&#8599;</span></a>
  <div className="hero-track" ref={section}><div className="poster">
- <Header chat={()=>contact(s.whatsapp)}/>
+ <Header/>
  <div className="poster-copy"><h1>{['REP ONE','LOAD','LIFT'][beat]}<span>.</span></h1>
    {compact && beat===0 && <p>3 gyms. CBD Belapur + Turbhe.</p>}
  </div>
@@ -135,17 +134,17 @@ function App(){
  {!compact && [0,.27,.565,.78,1].map(position=>
    <div key={position} aria-hidden="true" className="scene-stop" style={{top:'calc(var(--story-distance) * '+position+')'}}/>
  )}
- </div><Builder Scene={scene && !compact ? Scene : null} SceneBoundary={SceneBoundary} plan={plan} select={selectPlan} contact={contact}/>
+ </div><Builder Scene={scene && !compact ? Scene : null} SceneBoundary={SceneBoundary} plan={plan} select={selectPlan}/>
  <Branches compact={compact} plan={plan}/>
- <BranchSheet dialog={dialog} action={action} plan={plan}/></main>
+ </main>
 }
-const isContact=location.pathname.replace(/\/$/,'')==='/contact'
-if(isContact){
+const path=location.pathname.replace(/\/$/,'') || '/'
+const branch=s.branchContacts.find(item=>item.href===path)
+const page=branch || s.pages.find(item=>item.href===path)
+let content=<App/>
+if(page && path!=='/'){
  document.documentElement.classList.add('contact-page')
- document.title='Contact | '+s.brand
+ document.title=page.name+' | '+s.brand
+ content=path==='/contact' ? <Contact/> : <SectionPage page={page} branch={branch}/>
 }
-createRoot(document.querySelector('#root')).render(<>{isContact?<Contact/>:<App/>}<Footer/></>)
-
-
-
-
+createRoot(document.querySelector('#root')).render(<>{content}<Footer/></>)

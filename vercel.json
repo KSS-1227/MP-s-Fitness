@@ -2,6 +2,29 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "rewrites": [
-    { "source": "/contact", "destination": "/index.html" }
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/branches",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/membership",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/branches/cbd-belapur-1",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/branches/cbd-belapur-2",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/branches/turbhe",
+      "destination": "/index.html"
+    }
   ]
 }
