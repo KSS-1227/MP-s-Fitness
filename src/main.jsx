@@ -75,7 +75,7 @@ function App(){
      document.documentElement.classList.remove('opening')
    }
    if(root.inert)frame=requestAnimationFrame(reveal)
-   const deadline=root.inert && setTimeout(()=>{
+   const deadline=root.inert && !mobile.matches && setTimeout(()=>{
      if(document.documentElement.classList.contains('opening') && !stage.classList.contains('ready') && !media.matches)fallback()
    },6000)
    function update(p){
@@ -97,10 +97,6 @@ function App(){
    function sync(){
      animation?.scrollTrigger?.kill()
      animation?.kill()
-     if(mobile.matches){
-       root.inert=false
-       document.documentElement.classList.remove('opening')
-     }
      setCompact(mobile.matches)
      setScene(!media.matches)
      update(0)
